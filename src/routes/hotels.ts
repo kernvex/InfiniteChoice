@@ -2,6 +2,8 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { filterHotels } from '../domain/search';
 import { hotelSummarySchema, toHotelSummary } from '../domain/hotel-summary';
+import { propertySchema } from '../domain/hotel';
+import { AppError } from '../plugins/error-handler';
 
 /**
  * Query criteria for `GET /hotels`. Each filter is optional; numeric params are
@@ -27,7 +29,16 @@ const hotelQuerySchema = z
 
 const hotelListResponseSchema = z.object({ data: z.array(hotelSummarySchema) });
 
-/** `GET /hotels` — list Properties as summaries, narrowed by optional filters. */
+/** Path params for `GET /hotels/:id`. */
+const hotelParamsSchema = z.object({ id: z.string() });
+
+const hotelDetailResponseSchema = z.object({ data: propertySchema });
+
+/**
+ * Property catalogue routes: `GET /hotels` lists Properties as summaries
+ * narrowed by optional filters, and `GET /hotels/:id` returns one Property's
+ * full detail (or a `404` for an unknown id).
+ */
 export const hotelRoutes: FastifyPluginAsyncZod = (app) => {
   app.get(
     '/hotels',
@@ -54,6 +65,30 @@ export const hotelRoutes: FastifyPluginAsyncZod = (app) => {
       });
 
       return { data: matches.map(toHotelSummary) };
+    },
+  );
+
+  app.get(
+    '/hotels/:id',
+    {
+      schema: {
+        tags: ['hotels'],
+        summary: 'Get a Property by id',
+        description:
+          "Retrieve one Property's full detail — description, address, contact, " +
+          'amenities, policies, ratings, and rooms. An unknown id yields a 404.',
+        params: hotelParamsSchema,
+        response: { 200: hotelDetailResponseSchema },
+      },
+    },
+    (request) => {
+      const property = app.repository.findById(request.params.id);
+
+      if (property === undefined) {
+        throw new AppError(404, 'NOT_FOUND', `No Property with id '${request.params.id}'`);
+      }
+
+      return { data: property };
     },
   );
 
