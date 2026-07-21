@@ -1,0 +1,29 @@
+# Rebuilt or irrelevant inside the image — keep the build context small and hermetic.
+node_modules
+dist
+coverage
+.git
+.gitignore
+.github
+.husky
+
+# Tests and their config never run in the runtime image.
+test
+vitest.config.mts
+
+# Local tooling, docs, and secrets.
+docs
+*.md
+.env
+.env.*
+.DS_Store
+.vscode
+.idea
+.nvmrc
+.prettierrc.json
+.prettierignore
+eslint.config.mjs
+
+# The image build files themselves.
+Dockerfile
+.dockerignore

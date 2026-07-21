@@ -1,0 +1,6 @@
+# Pre-push quality gate: typecheck → lint → test (via `npm run verify`).
+# `set -e` makes the fail-fast contract explicit here, independent of husky's runner.
+# Mirrors GitHub Actions CI so failures surface locally first.
+# Escape hatch: `git push --no-verify` to skip (use sparingly).
+set -e
+npm run verify
