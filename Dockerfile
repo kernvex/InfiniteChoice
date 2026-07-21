@@ -16,7 +16,10 @@ RUN npm run build
 
 # ---- Runtime: production dependencies only, non-root, slim ----
 FROM node:20-slim AS runtime
-ENV NODE_ENV=production
+# One source of truth for the port: the app, EXPOSE, and the healthcheck all
+# read PORT, so overriding it at runtime keeps them in lockstep.
+ENV NODE_ENV=production \
+    PORT=3000
 WORKDIR /app
 
 # Production dependencies only — no dev toolchain ships in the final image.
@@ -30,7 +33,7 @@ COPY data ./data
 # Drop privileges: run as the unprivileged `node` user baked into the base image.
 USER node
 
-EXPOSE 3000
+EXPOSE ${PORT}
 
 # Liveness probe hits the app's own GET /health using Node's global fetch,
 # so the slim image needs no curl/wget. Non-zero exit marks the container unhealthy.

@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  # Trunk pushes plus every PR. Feature-branch work is covered via its PR, so we
+  # don't list branches under `push` — that would double-run CI (push + PR events).
   push:
     branches: [main]
   pull_request:
@@ -21,10 +23,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      # Mirror the pre-push hook: same order, same fail-fast semantics.
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
+      # Run the same gate the pre-push hook does — one source of truth.
+      - run: npm run verify
 
   docker:
     name: Docker build
