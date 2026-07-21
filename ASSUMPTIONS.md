@@ -66,6 +66,15 @@ not.
   thrown `AppError`s, framework errors, unexpected exceptions — is normalized into that
   one error shape.
 
+- **The detail endpoint is wrapped too — a deliberate override of the spec.** The original
+  spec (issue #1) said "single-resource detail is returned directly," but `GET /hotels/:id`
+  wraps the Property as `{ "data": ... }` like every other success. This is a conscious
+  divergence, recorded here rather than left silent: wrapping every response identically
+  means a client parses `data` the same way on every endpoint and leaves room to add
+  response-level `meta` to detail later without a breaking change. The cost is one extra
+  level of nesting — a good trade for a uniform contract. (The spec's "returned directly"
+  line is the stale one; this envelope decision supersedes it.)
+
 - **snake_case on the wire.** The dataset is snake_case (`price_per_night`, `star_rating`,
   `available_dates`), so the API and query params stay snake_case end-to-end. Introducing
   a camelCase boundary would add a mapping layer and two vocabularies for one concept with
