@@ -37,6 +37,12 @@ not.
   projection use. A room-less property has no rate; `price_from` renders as `null`.
   ([ADR-0003](docs/adr/0003-price-filter-on-cheapest-room.md))
 
+- **A room-less property satisfies no price bound.** Having no bookable rate, it is
+  excluded from *any* `min_price`/`max_price` result — symmetrically on both sides of the
+  band, not just the ceiling. The current seed has no room-less properties, so this is a
+  defensive-path guarantee rather than an observable case today.
+  ([ADR-0003](docs/adr/0003-price-filter-on-cheapest-room.md))
+
 - **Price filtering is independent of availability.** `GET /hotels` is a discovery
   surface — "what exists in my budget" — and returns a property regardless of whether its
   rooms are open on any particular dates. `/hotels` doesn't even take dates; date-based

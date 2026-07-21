@@ -51,6 +51,10 @@ export function filterHotels(properties: Property[], filters: HotelFilters): Pro
 
     if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
       const price = priceFrom(property);
+      // A room-less Property has no bookable rate (`priceFrom` yields Infinity),
+      // so it has no price to satisfy *any* bound — exclude it from every
+      // price-filtered result, symmetrically on both sides of the band.
+      if (!Number.isFinite(price)) return false;
       if (filters.minPrice !== undefined && price < filters.minPrice) return false;
       if (filters.maxPrice !== undefined && price > filters.maxPrice) return false;
     }
