@@ -9,6 +9,7 @@ import type { HotelRepository } from './repository/hotel-repository';
 import { registerErrorHandler } from './plugins/error-handler';
 import { registerSwagger } from './plugins/swagger';
 import { healthRoutes } from './routes/health';
+import { hotelRoutes } from './routes/hotels';
 
 export interface BuildAppOptions {
   /** Inject an alternative repository (e.g. in tests). Defaults to the in-memory seed. */
@@ -36,6 +37,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   app.decorate('repository', repository);
 
   await app.register(healthRoutes);
+  await app.register(hotelRoutes);
 
   return app;
 }

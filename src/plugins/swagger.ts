@@ -17,7 +17,10 @@ export async function registerSwagger(app: FastifyInstance): Promise<void> {
           'Search and explore hotels, and check Room availability and pricing for a Stay window.',
         version: '0.1.0',
       },
-      tags: [{ name: 'system', description: 'Health and operational endpoints' }],
+      tags: [
+        { name: 'system', description: 'Health and operational endpoints' },
+        { name: 'hotels', description: 'Search and explore the Property catalogue' },
+      ],
     },
     transform: jsonSchemaTransform,
   });
