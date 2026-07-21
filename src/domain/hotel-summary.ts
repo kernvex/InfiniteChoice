@@ -17,13 +17,20 @@ export const hotelSummarySchema = z.object({
   star_rating: z.number().int(),
   overall_rating: z.number(),
   review_count: z.number().int(),
-  price_from: z.number().describe("Lowest nightly rate across the Property's Rooms"),
+  price_from: z
+    .number()
+    .nullable()
+    .describe("Lowest nightly rate across the Property's Rooms; null when it has none"),
 });
 
 export type HotelSummary = z.infer<typeof hotelSummarySchema>;
 
 /** Project a full Property down to its list summary. */
 export function toHotelSummary(property: Property): HotelSummary {
+  // `priceFrom` yields Infinity for a room-less Property so it never satisfies
+  // a max_price filter; the projection renders that absent rate as null, since
+  // Infinity is not JSON-representable and the schema requires number | null.
+  const price = priceFrom(property);
   return {
     id: property.id,
     name: property.name,
@@ -32,6 +39,6 @@ export function toHotelSummary(property: Property): HotelSummary {
     star_rating: property.star_rating,
     overall_rating: property.overall_rating,
     review_count: property.review_count,
-    price_from: priceFrom(property),
+    price_from: Number.isFinite(price) ? price : null,
   };
 }

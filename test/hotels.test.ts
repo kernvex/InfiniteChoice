@@ -94,7 +94,11 @@ describe('GET /hotels', () => {
     const body = response.json<{ data: HotelSummary[] }>();
 
     expect(response.statusCode).toBe(200);
-    expect(body.data.every((h) => h.price_from >= 100 && h.price_from <= 150)).toBe(true);
+    // A price-banded result must have a concrete rate — a room-less Property
+    // (null price_from) can never satisfy the band.
+    expect(
+      body.data.every((h) => h.price_from !== null && h.price_from >= 100 && h.price_from <= 150),
+    ).toBe(true);
     expect(body.data.length).toBeGreaterThan(0);
   });
 
