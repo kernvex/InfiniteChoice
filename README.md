@@ -155,6 +155,21 @@ docker run --rm -p 3000:3000 infinite-choice
 
 Then hit <http://localhost:3000/health>.
 
+## Future work
+
+Known, deliberately-deferred follow-ups — out of scope for this exercise, noted for
+honesty rather than left as silent debt:
+
+- **Extract shared test factories.** The `makeRoom` / `makeProperty` fixture builders are
+  currently duplicated across `test/availability.test.ts`, `test/hotel-summary.test.ts`,
+  and `test/search.test.ts`. Pulling them into a single `test/factories.ts` would remove
+  the triplication and stop the defaults from drifting apart as tests grow. A related tidy
+  is folding the repeated unknown-id `404` guard in `src/routes/hotels.ts` behind a small
+  `getPropertyOr404` helper.
+- **Push filters into the data store.** If the catalogue outgrew the in-memory seed, the
+  pure filter predicates would move into SQL and the endpoint would gain pagination — see
+  the [migration guide](docs/migration-postgres-sqlite.md).
+
 ## Use of AI
 
 This project was built with AI coding-agent assistance (Claude), under human direction,
