@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+data/
+package-lock.json
+
+# Curated domain docs, owned by the domain-modeling process
+CONTEXT.md
+docs/
