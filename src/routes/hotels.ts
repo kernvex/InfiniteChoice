@@ -55,8 +55,8 @@ const stayWindowQuerySchema = z
 const roomAvailabilityResponseSchema = z.object({
   data: z.array(availableRoomSchema),
   meta: z.object({
-    check_in: z.string(),
-    check_out: z.string(),
+    check_in: z.iso.date(),
+    check_out: z.iso.date(),
     nights: z.number().int(),
   }),
 });

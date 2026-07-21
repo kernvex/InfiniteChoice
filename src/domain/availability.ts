@@ -42,8 +42,13 @@ export function nightsInWindow(window: StayWindow): string[] {
  * never available.
  */
 export function isRoomAvailable(room: Room, window: StayWindow): boolean {
+  return roomHasNights(room, nightsInWindow(window));
+}
+
+/** Whether a Room's open-dates set contains every one of the given Nights. */
+function roomHasNights(room: Room, nights: string[]): boolean {
   const open = new Set(room.available_dates);
-  return nightsInWindow(window).every((night) => open.has(night));
+  return nights.every((night) => open.has(night));
 }
 
 /**
@@ -87,8 +92,8 @@ function toAvailableRoom(room: Room, nights: number): AvailableRoom {
  * are omitted; a Property with none yields an empty array (never an error).
  */
 export function roomAvailability(property: Property, window: StayWindow): AvailableRoom[] {
-  const nights = nightsInWindow(window).length;
+  const nights = nightsInWindow(window);
   return property.rooms
-    .filter((room) => isRoomAvailable(room, window))
-    .map((room) => toAvailableRoom(room, nights));
+    .filter((room) => roomHasNights(room, nights))
+    .map((room) => toAvailableRoom(room, nights.length));
 }
