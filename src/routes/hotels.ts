@@ -4,6 +4,7 @@ import { filterHotels } from '../domain/search';
 import { hotelSummarySchema, toHotelSummary } from '../domain/hotel-summary';
 import { propertySchema } from '../domain/hotel';
 import { AppError } from '../plugins/error-handler';
+import { availableRoomSchema, nightsInWindow, roomAvailability } from '../domain/availability';
 
 /**
  * Query criteria for `GET /hotels`. Each filter is optional; numeric params are
@@ -35,9 +36,36 @@ const hotelParamsSchema = z.object({ id: z.string() });
 const hotelDetailResponseSchema = z.object({ data: propertySchema });
 
 /**
+ * Stay window for `GET /hotels/:id/rooms`. Both dates are required ISO
+ * `YYYY-MM-DD` values (a missing or malformed date is rejected as a `400` at
+ * the boundary), and the window must be non-empty: `check_out` strictly after
+ * `check_in`. ISO dates sort lexicographically, so the string comparison is a
+ * valid date ordering.
+ */
+const stayWindowQuerySchema = z
+  .object({
+    check_in: z.iso.date(),
+    check_out: z.iso.date(),
+  })
+  .refine((query) => query.check_out > query.check_in, {
+    message: 'check_out must be after check_in',
+    path: ['check_out'],
+  });
+
+const roomAvailabilityResponseSchema = z.object({
+  data: z.array(availableRoomSchema),
+  meta: z.object({
+    check_in: z.iso.date(),
+    check_out: z.iso.date(),
+    nights: z.number().int(),
+  }),
+});
+
+/**
  * Property catalogue routes: `GET /hotels` lists Properties as summaries
- * narrowed by optional filters, and `GET /hotels/:id` returns one Property's
- * full detail (or a `404` for an unknown id).
+ * narrowed by optional filters, `GET /hotels/:id` returns one Property's full
+ * detail, and `GET /hotels/:id/rooms` returns the Rooms available for a Stay
+ * window with pricing. Unknown ids yield a `404`.
  */
 export const hotelRoutes: FastifyPluginAsyncZod = (app) => {
   app.get(
@@ -89,6 +117,41 @@ export const hotelRoutes: FastifyPluginAsyncZod = (app) => {
       }
 
       return { data: property };
+    },
+  );
+
+  app.get(
+    '/hotels/:id/rooms',
+    {
+      schema: {
+        tags: ['hotels'],
+        summary: 'List a Property’s available Rooms for a Stay window',
+        description:
+          'Given a Stay window (check_in / check_out, half-open), return the ' +
+          "Property's Rooms available for every Night of the window, each with " +
+          'its per-Night rate, total_price, and nights. The window is echoed as ' +
+          'metadata. Unknown id yields a 404; a missing/malformed date or a ' +
+          'check_out not after check_in yields a 400.',
+        params: hotelParamsSchema,
+        querystring: stayWindowQuerySchema,
+        response: { 200: roomAvailabilityResponseSchema },
+      },
+    },
+    (request) => {
+      const property = app.repository.findById(request.params.id);
+
+      if (property === undefined) {
+        throw new AppError(404, 'NOT_FOUND', `No Property with id '${request.params.id}'`);
+      }
+
+      const { check_in, check_out } = request.query;
+      const window = { checkIn: check_in, checkOut: check_out };
+      const data = roomAvailability(property, window);
+
+      return {
+        data,
+        meta: { check_in, check_out, nights: nightsInWindow(window).length },
+      };
     },
   );
 
