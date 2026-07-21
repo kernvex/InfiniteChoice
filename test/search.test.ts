@@ -65,11 +65,16 @@ describe('priceFrom', () => {
     );
   });
 
-  it('yields Infinity for a Property with no Rooms, so it never satisfies a max_price', () => {
+  it('yields Infinity for a Property with no Rooms, so it satisfies neither price bound', () => {
     const roomless = makeProperty({ roomPrices: [] });
 
     expect(priceFrom(roomless)).toBe(Infinity);
+    // A Property with no bookable rate has no price, so it must be excluded by
+    // any price filter — the max_price ceiling *and* the min_price floor.
     expect(filterHotels([roomless], { maxPrice: 1000 })).toEqual([]);
+    expect(filterHotels([roomless], { minPrice: 1000 })).toEqual([]);
+    expect(filterHotels([roomless], { minPrice: 0 })).toEqual([]);
+    expect(filterHotels([roomless], { minPrice: 100, maxPrice: 500 })).toEqual([]);
   });
 });
 

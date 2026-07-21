@@ -13,3 +13,4 @@ The brief asks to filter properties by price, but a property has no price of its
 - A property whose only room has no open dates still appears in price-filtered `/hotels` results, because it still has a listed nightly rate. Availability is resolved later, per-property, on the rooms endpoint.
 - `price_from` is also returned in the list projection, so a client can display "from $X" without a second call.
 - `min_price > max_price` is contradictory input → `400`.
+- A room-less property has no `price_from` (the primitive yields `Infinity`), so it has no price to satisfy *any* bound and is excluded from every price-filtered result — symmetrically on both the `min_price` floor and the `max_price` ceiling, not just the ceiling. (The seed has no room-less properties; this is a defensive-path guarantee.)
